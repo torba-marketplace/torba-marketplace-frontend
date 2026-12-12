@@ -7,6 +7,7 @@ import { useTranslation } from 'react-i18next';
 
 import { Input } from '@/components/ui/Input';
 import { searchLocations } from '@/config/locations';
+import { useLocations } from '@/lib/shop-data';
 import { cn } from '@/lib/cn';
 import { localized } from '@/lib/localized';
 
@@ -18,10 +19,14 @@ type LocationMenuProps = {
 
 export function LocationMenu({ selectedId, onSelect, className }: LocationMenuProps) {
   const { t, i18n } = useTranslation();
+  const locations = useLocations();
   const [query, setQuery] = useState('');
 
   const hasQuery = query.trim().length > 0;
-  const results = useMemo(() => searchLocations(query, i18n.language), [i18n.language, query]);
+  const results = useMemo(
+    () => searchLocations(locations, query, i18n.language),
+    [i18n.language, locations, query],
+  );
 
   return (
     <div
