@@ -3,15 +3,66 @@ import userEvent from '@testing-library/user-event';
 import { describe, expect, it } from 'vitest';
 
 import { Header } from '@/components/layout/Header';
+import type { CatalogCategory } from '@/config/categories';
+import type { LocationDirectory } from '@/config/locations';
 import { I18nProvider } from '@/i18n/I18nProvider';
 import { CartProvider } from '@/lib/cart-store';
+import { ShopDataProvider } from '@/lib/shop-data';
+
+const categories: CatalogCategory[] = [
+  {
+    slug: 'furniture',
+    name: { uk: 'Меблі', en: 'Furniture' },
+    children: [{ slug: 'chairs', name: { uk: 'Стільці та сидіння', en: 'Chairs & seating' } }],
+  },
+];
+
+const locations: LocationDirectory = {
+  defaultLocationId: 'kyiv',
+  popular: [
+    {
+      id: 'kryvyi-rih',
+      city: { uk: 'Кривий Ріг', en: 'Kryvyi Rih' },
+      region: { uk: 'Дніпропетровська область', en: 'Dnipropetrovsk region' },
+    },
+    {
+      id: 'boyarka',
+      city: { uk: 'Боярка', en: 'Boyarka' },
+      region: { uk: 'Київська область', en: 'Kyiv region' },
+    },
+  ],
+  locations: [
+    {
+      id: 'kyiv',
+      city: { uk: 'Київ', en: 'Kyiv' },
+      region: { uk: 'Київська область', en: 'Kyiv region' },
+    },
+    {
+      id: 'kryvyi-rih',
+      city: { uk: 'Кривий Ріг', en: 'Kryvyi Rih' },
+      region: { uk: 'Дніпропетровська область', en: 'Dnipropetrovsk region' },
+    },
+    {
+      id: 'boyarka',
+      city: { uk: 'Боярка', en: 'Boyarka' },
+      region: { uk: 'Київська область', en: 'Kyiv region' },
+    },
+    {
+      id: 'odesa',
+      city: { uk: 'Одеса', en: 'Odesa' },
+      region: { uk: 'Одеська область', en: 'Odesa region' },
+    },
+  ],
+};
 
 function renderHeader() {
   return render(
     <I18nProvider>
       <CartProvider>
-        <Header />
-        <button type="button">Outside</button>
+        <ShopDataProvider categories={categories} locations={locations}>
+          <Header />
+          <button type="button">Outside</button>
+        </ShopDataProvider>
       </CartProvider>
     </I18nProvider>,
   );

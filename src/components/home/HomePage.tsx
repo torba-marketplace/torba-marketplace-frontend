@@ -3,10 +3,8 @@
 import { ArrowRight, ArrowUpRight, Plus } from '@untitledui/icons';
 import Image from 'next/image';
 import Link from 'next/link';
-import { useEffect, useState } from 'react';
 import { Trans, useTranslation } from 'react-i18next';
 
-import { getHomeFeed } from '@/data/getHomeFeed';
 import type { HomeFeed } from '@/types/home';
 import { BannerSlider } from '@/components/home/BannerSlider';
 import { ProductCard } from '@/components/home/ProductCard';
@@ -17,17 +15,12 @@ const CAMPAIGN_WIDTH = 534;
 const CAMPAIGN_HEIGHT = 370;
 const CATEGORY_ICON_SIZE = 44;
 
-export function HomePage() {
+type HomePageProps = {
+  feed: HomeFeed;
+};
+
+export function HomePage({ feed }: HomePageProps) {
   const { t, i18n } = useTranslation();
-  const [feed, setFeed] = useState<HomeFeed | null>(null);
-
-  useEffect(() => {
-    void getHomeFeed().then(setFeed);
-  }, []);
-
-  if (!feed) {
-    return null;
-  }
 
   const wideBanners = feed.banners.filter((banner) => banner.variant === 'wide');
   const sideBanner = feed.banners.find((banner) => banner.variant === 'side');

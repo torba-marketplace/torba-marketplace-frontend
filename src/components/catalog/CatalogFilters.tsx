@@ -6,6 +6,7 @@ import { useTranslation } from 'react-i18next';
 
 import type { CatalogCategory } from '@/config/categories';
 import { findLocation } from '@/config/locations';
+import { useLocations } from '@/lib/shop-data';
 import type { CatalogQuery } from '@/lib/catalog-query';
 import { cn } from '@/lib/cn';
 import { localized } from '@/lib/localized';
@@ -37,6 +38,7 @@ function sectionTitle(label: string, open: boolean, onToggle: () => void) {
 
 export function CatalogFilters({ category, filters, query, onQueryChange }: CatalogFiltersProps) {
   const { t, i18n } = useTranslation();
+  const locations = useLocations();
   const [sections, setSections] = useState({
     category: true,
     price: true,
@@ -65,7 +67,7 @@ export function CatalogFilters({ category, filters, query, onQueryChange }: Cata
   }, [query]);
   const [dragMin, setDragMin] = useState<number | null>(null);
   const [dragMax, setDragMax] = useState<number | null>(null);
-  const location = findLocation(filters.locationId);
+  const location = findLocation(locations, filters.locationId);
   const categoryLabel = localized(category.name, i18n.language);
   const sellers = showAllSellers ? filters.sellers : filters.sellers.slice(0, 3);
   const span = Math.max(bounds.max - bounds.min, 1);

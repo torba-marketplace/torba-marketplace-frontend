@@ -3,8 +3,9 @@
 import Link from 'next/link';
 import { useTranslation } from 'react-i18next';
 
-import { catalogCategories, categoryHref } from '@/config/categories';
+import { categoryHref } from '@/config/categories';
 import { localized } from '@/lib/localized';
+import { useCatalogCategories } from '@/lib/shop-data';
 
 type MegaMenuProps = {
   onNavigate: () => void;
@@ -12,13 +13,14 @@ type MegaMenuProps = {
 
 export function MegaMenu({ onNavigate }: MegaMenuProps) {
   const { i18n } = useTranslation();
+  const categories = useCatalogCategories();
 
   return (
     <div
       id="header-mega-menu"
       className="grid grid-cols-2 gap-x-6 gap-y-6 py-4 sm:grid-cols-3 sm:gap-x-8 sm:gap-y-8 sm:py-6 lg:grid-cols-6"
     >
-      {catalogCategories.map((category) => (
+      {categories.map((category) => (
         <div key={category.slug}>
           <Link
             href={categoryHref(category.slug)}

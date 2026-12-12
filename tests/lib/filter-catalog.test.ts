@@ -1,6 +1,5 @@
 import { describe, expect, it } from 'vitest';
 
-import { catalogProducts } from '@/data/catalog-products';
 import type { CatalogQuery } from '@/lib/catalog-query';
 import { filterCatalogProducts, paginateCatalog } from '@/lib/filter-catalog';
 import type { CatalogProduct } from '@/types/catalog';
@@ -91,16 +90,5 @@ describe('paginateCatalog', () => {
     const page = paginateCatalog([1, 2, 3, 4, 5], 2, 2);
 
     expect(page).toMatchObject({ items: [3, 4], page: 2, pageCount: 3, from: 3, to: 4, total: 5 });
-  });
-});
-
-describe('catalogProducts', () => {
-  it('builds lighting lamps from the filter counts', () => {
-    const lamps = catalogProducts.filter(
-      (item) => item.categorySlug === 'lighting' && item.subcategorySlug === 'lamps',
-    );
-
-    expect(lamps).toHaveLength(5);
-    expect(lamps.every((item) => item.sellerName.length > 0)).toBe(true);
   });
 });

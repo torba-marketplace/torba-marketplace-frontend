@@ -4,7 +4,7 @@ import Link from 'next/link';
 import { useTranslation } from 'react-i18next';
 
 import { ProductIcon } from '@/components/product/ProductIcon';
-import { catalogCategories } from '@/config/categories';
+import { useHasCategory } from '@/lib/shop-data';
 import { catalogHref } from '@/lib/catalog-query';
 import { localized } from '@/lib/localized';
 import type { ProductDetail } from '@/data/product-page';
@@ -15,7 +15,7 @@ type ProductBreadcrumbsProps = {
 
 export function ProductBreadcrumbs({ product }: ProductBreadcrumbsProps) {
   const { t, i18n } = useTranslation();
-  const knownCategory = catalogCategories.some((item) => item.slug === product.categorySlug);
+  const knownCategory = useHasCategory(product.categorySlug);
   const categoryHref = knownCategory
     ? catalogHref({
         category: product.categorySlug,

@@ -3,28 +3,34 @@
 import { ChevronLeft, ChevronRight } from '@untitledui/icons';
 import Link from 'next/link';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
-import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { CatalogFilters } from '@/components/catalog/CatalogFilters';
 import { ProductGrid } from '@/components/catalog/ProductGrid';
-import { catalogCategories, categoryHref } from '@/config/categories';
-import { catalogFiltersMock } from '@/data/catalog-filters';
-import { catalogProducts } from '@/data/catalog-products';
+import { categoryHref } from '@/config/categories';
 import {
-  CATALOG_PAGE_SIZE,
   CATALOG_SORTS,
   catalogHref,
   parseCatalogQuery,
   type CatalogQuery,
   type CatalogSort,
 } from '@/lib/catalog-query';
-import { filterCatalogProducts, paginateCatalog } from '@/lib/filter-catalog';
+import type { CatalogPageSlice } from '@/lib/filter-catalog';
 import { localized } from '@/lib/localized';
 import { cn } from '@/lib/cn';
+import { useCatalogCategories } from '@/lib/shop-data';
+import type { CatalogProduct } from '@/types/catalog';
+import type { CatalogCategoryFilters } from '@/types/catalog-filters';
 
-export function CatalogPage() {
+type CatalogPageProps = {
+  filters: CatalogCategoryFilters | null;
+  listing: CatalogPageSlice<CatalogProduct>;
+};
+
+export function CatalogPage({ filters, listing }: CatalogPageProps) {
   const { t, i18n } = useTranslation();
+  const categories = useCatalogCategories();
   const router = useRouter();
   const pathname = usePathname();
   const searchParams = useSearchParams();
@@ -32,38 +38,8 @@ export function CatalogPage() {
   const [filtersOpen, setFiltersOpen] = useState(false);
   const listingRef = useRef<HTMLDivElement>(null);
   const pageBeforePaint = useRef(query.page);
-  const category = catalogCategories.find((item) => item.slug === query.category) ?? null;
-  const filters = catalogFiltersMock.find((item) => item.categorySlug === query.category) ?? null;
-
-  useEffect(() => {
-    if (query.category) {
-      return;
-    }
-
-    router.replace(catalogHref({ ...query, category: 'furniture' }), { scroll: false });
-  }, [query, router]);
-
-  const filtered = useMemo(() => {
-    if (!category || !filters) {
-      return [];
-    }
-
-    return filterCatalogProducts(
-      catalogProducts,
-      { ...query, category: category.slug },
-      filters.price,
-    );
-  }, [category, filters, query]);
-
-  const page = paginateCatalog(filtered, query.page, CATALOG_PAGE_SIZE);
-
-  useEffect(() => {
-    if (!filters || query.page === page.page) {
-      return;
-    }
-
-    router.replace(catalogHref({ ...query, page: page.page }, filters.price), { scroll: false });
-  }, [filters, page.page, query, router]);
+  const category = categories.find((item) => item.slug === query.category) ?? null;
+  const page = listing;
 
   useLayoutEffect(() => {
     if (pageBeforePaint.current === query.page) {
@@ -85,8 +61,7 @@ export function CatalogPage() {
   }, [query.page]);
 
   const commit = (next: CatalogQuery) => {
-    const nextFilters = catalogFiltersMock.find((item) => item.categorySlug === next.category);
-    const href = catalogHref(next, nextFilters?.price);
+    const href = catalogHref(next, filters?.price);
     router.push(href === '/catalog' ? pathname : href, { scroll: false });
   };
 
@@ -260,7 +235,7 @@ function ActiveFilters({
   allLabel: string;
   subcategoryLabel: string | null;
   query: CatalogQuery;
-  filters: (typeof catalogFiltersMock)[number];
+  filters: CatalogCategoryFilters;
   onQueryChange: (next: CatalogQuery) => void;
   removeLabel: (name: string) => string;
   deliveryLabel: (id: CatalogQuery['delivery'][number]) => string;

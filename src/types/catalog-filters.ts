@@ -20,7 +20,7 @@ export type CatalogPriceFilter = {
   currency: 'UAH';
 };
 
-/** Sidebar filters for one catalog category. Subcategory names live in catalogCategories. */
+/** Sidebar filters for one catalog category. Subcategory names live on the category tree. */
 export type CatalogCategoryFilters = {
   categorySlug: string;
   totalCount: number;

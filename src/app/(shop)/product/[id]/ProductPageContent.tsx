@@ -1,6 +1,6 @@
 'use client';
 
-import { use, useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { ProductBreadcrumbs } from '@/components/product/ProductBreadcrumbs';
@@ -9,49 +9,66 @@ import { ProductGallery } from '@/components/product/ProductGallery';
 import { ProductRail } from '@/components/product/ProductRail';
 import { PurchasePanel } from '@/components/product/PurchasePanel';
 import { PagePlaceholder } from '@/components/ui/PagePlaceholder';
-import { catalogCategories } from '@/config/categories';
-import { getProductDetail, relatedCardFor, type RelatedCard } from '@/data/product-page';
+import { getProductCards } from '@/data/getProductCards';
+import type { ProductDetail, RelatedCard } from '@/data/product-page';
 import { catalogHref } from '@/lib/catalog-query';
+import { useHasCategory } from '@/lib/shop-data';
 import { rememberProductView, useRecentProductIds } from '@/lib/shop-lists';
 
 type ProductPageContentProps = {
-  params: Promise<{ id: string }>;
+  productId: string;
+  product: ProductDetail | null;
 };
 
-export function ProductPageContent({ params }: ProductPageContentProps) {
-  const { id } = use(params);
+export function ProductPageContent({ productId, product }: ProductPageContentProps) {
   const { t } = useTranslation();
-  const product = getProductDetail(id);
   const recentIds = useRecentProductIds();
-  const seenCards = recentIds
-    .filter((itemId) => itemId !== id)
-    .map((itemId) => relatedCardFor(itemId))
-    .filter((card): card is RelatedCard => card !== null);
-  const recentProducts = product
-    ? [
-        ...seenCards,
-        ...product.recent.filter(
-          (card) => card.id !== id && !seenCards.some((item) => item.id === card.id),
-        ),
-      ].slice(0, 5)
-    : [];
+  const knownCategory = useHasCategory(product?.categorySlug ?? '');
+  const idsKey = recentIds.filter((itemId) => itemId !== productId).join('\0');
+  const [loadedCards, setLoadedCards] = useState<{ key: string; cards: RelatedCard[] } | null>(
+    null,
+  );
+  const seenCards = !idsKey ? [] : loadedCards?.key === idsKey ? loadedCards.cards : [];
 
   useEffect(() => {
-    if (getProductDetail(id)) {
-      rememberProductView(id);
+    if (product) {
+      rememberProductView(productId);
     }
-  }, [id]);
+  }, [product, productId]);
+
+  useEffect(() => {
+    if (!idsKey) {
+      return;
+    }
+
+    let cancelled = false;
+
+    void getProductCards(idsKey.split('\0')).then((cards) => {
+      if (!cancelled) {
+        setLoadedCards({ key: idsKey, cards });
+      }
+    });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [idsKey]);
 
   if (!product) {
     return (
       <PagePlaceholder
-        title={`${t('pages.product.title')} · ${id}`}
+        title={`${t('pages.product.title')} · ${productId}`}
         description={t('pages.product.description')}
       />
     );
   }
 
-  const knownCategory = catalogCategories.some((item) => item.slug === product.categorySlug);
+  const recentProducts = [
+    ...seenCards,
+    ...product.recent.filter(
+      (card) => card.id !== productId && !seenCards.some((item) => item.id === card.id),
+    ),
+  ].slice(0, 5);
   const moreHref = catalogHref({
     category: knownCategory ? product.categorySlug : null,
     sub: null,

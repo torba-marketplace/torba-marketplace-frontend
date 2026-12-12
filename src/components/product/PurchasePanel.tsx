@@ -11,7 +11,7 @@ import {
   figmaMoney,
   type ProductDetail,
 } from '@/data/product-page';
-import { catalogCategories } from '@/config/categories';
+import { useHasCategory } from '@/lib/shop-data';
 import { catalogHref } from '@/lib/catalog-query';
 import { localized } from '@/lib/localized';
 import { draftFromDetail } from '@/lib/cart-draft';
@@ -32,7 +32,7 @@ export function PurchasePanel({ product }: PurchasePanelProps) {
   const { addToCart, contains } = useCart();
   const inCart = contains(product.id);
   const locale = i18n.language;
-  const knownCategory = catalogCategories.some((item) => item.slug === product.categorySlug);
+  const knownCategory = useHasCategory(product.categorySlug);
   const sellerHref = catalogHref({
     category: knownCategory ? product.categorySlug : null,
     sub: null,

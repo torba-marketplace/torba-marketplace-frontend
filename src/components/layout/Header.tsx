@@ -26,7 +26,8 @@ import { Container } from '@/components/ui/Container';
 import { Input } from '@/components/ui/Input';
 import { Logo } from '@/components/ui/Logo';
 import { featuredCategories } from '@/config/categories';
-import { defaultLocationId, findLocation } from '@/config/locations';
+import { findLocation } from '@/config/locations';
+import { useCatalogCategories, useLocations } from '@/lib/shop-data';
 import { useAccountPanel } from '@/lib/account-panel';
 import { useCart } from '@/lib/cart-store';
 import { countForm } from '@/lib/cart-summary';
@@ -92,11 +93,13 @@ export function Header() {
   const [categorySlug, setCategorySlug] = useState<string | null>(null);
   // TODO: lift selected city into shared context/store + localStorage so catalog
   // location filters (and other pages) stay in sync across reloads and routes.
-  const [locationId, setLocationId] = useState(defaultLocationId);
+  const categories = useCatalogCategories();
+  const locations = useLocations();
+  const [locationId, setLocationId] = useState(locations.defaultLocationId);
   const isApple = useIsApplePlatform();
   const isMdUp = useIsMdUp();
 
-  const location = findLocation(locationId);
+  const location = findLocation(locations, locationId);
   const locationLabel = localized(location.city, i18n.language);
   const categoriesOpen = openPanel === 'categories';
   const locationOpen = openPanel === 'location';
@@ -285,7 +288,7 @@ export function Header() {
             className="hidden min-w-0 flex-1 items-center gap-5 self-stretch lg:flex"
             aria-label={t('nav.catalog')}
           >
-            {featuredCategories().map((category) => {
+            {featuredCategories(categories).map((category) => {
               const open = categorySlug === category.slug;
               return (
                 <div key={category.slug} className="relative flex h-full shrink-0 items-center">
